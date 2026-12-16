@@ -1,8 +1,8 @@
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import type { Writable } from "node:stream";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDemoMcpTarget, createDemoTarget } from "@redline/demo";
 import {
   assertScannableUrl,
@@ -357,9 +357,16 @@ function collect(value: string, previous: string[]): string[] {
   return previous;
 }
 
-const invokedDirectly =
-  process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
-if (invokedDirectly) {
+export function isCliEntry(argv1: string | undefined, moduleUrl: string): boolean {
+  if (!argv1) return false;
+  try {
+    return pathToFileURL(realpathSync(resolve(argv1))).href === moduleUrl;
+  } catch {
+    return false;
+  }
+}
+
+if (isCliEntry(process.argv[1], import.meta.url)) {
   run(process.argv).then((code) => {
     process.exitCode = code;
   });

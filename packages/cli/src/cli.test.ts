@@ -1,10 +1,12 @@
+import { symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { assertResolvedHostIsSafe } from "./dns.ts";
-import { run } from "./cli.ts";
+import { isCliEntry, run } from "./cli.ts";
 import { TargetUrlError } from "@redline/core";
 
 describe("cli", () => {
@@ -95,6 +97,22 @@ describe("cli", () => {
     await expect(
       assertResolvedHostIsSafe(new URL("https://example.com/"), {}, async () => ["8.8.8.8"]),
     ).resolves.toBeUndefined();
+  });
+
+  it("treats a symlink to the entry file as a direct invoke", () => {
+    const dir = tmpdir();
+    const file = join(dir, `redline-entry-${process.pid}.txt`);
+    const link = join(dir, `redline-link-${process.pid}`);
+    writeFileSync(file, "entry");
+    symlinkSync(file, link);
+    try {
+      expect(isCliEntry(link, pathToFileURL(file).href)).toBe(true);
+      expect(isCliEntry(undefined, pathToFileURL(file).href)).toBe(false);
+      expect(isCliEntry(join(dir, "missing-redline"), pathToFileURL(file).href)).toBe(false);
+    } finally {
+      unlinkSync(link);
+      unlinkSync(file);
+    }
   });
 
   it("lists packs", async () => {

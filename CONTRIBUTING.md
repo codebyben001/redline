@@ -16,8 +16,8 @@ pnpm check
 The hardened demo is the regression gate:
 
 ```bash
-pnpm exec redline scan --target demo:hardened --pack all --fail-on low
-pnpm exec redline scan --target mcp:demo:hardened --pack mcp-metadata --fail-on low
+pnpm redline scan --target demo:hardened --pack all --fail-on low
+pnpm redline scan --target mcp:demo:hardened --pack mcp-metadata --fail-on low
 ```
 
 Both must exit 0. The vulnerable profiles must exit 1 at `--fail-on low`.

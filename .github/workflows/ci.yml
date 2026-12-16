@@ -28,11 +28,11 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - name: Hardened demo stays clean
-        run: pnpm exec redline scan --target demo:hardened --pack all --fail-on low --format json --out redline-results/hardened
+        run: pnpm redline scan --target demo:hardened --pack all --fail-on low --format json --out redline-results/hardened
       - name: Vulnerable demo must fail the gate
         run: |
           set +e
-          pnpm exec redline scan --target demo:vulnerable --pack all --fail-on low --format json --out redline-results/vulnerable
+          pnpm redline scan --target demo:vulnerable --pack all --fail-on low --format json --out redline-results/vulnerable
           code=$?
           set -e
           if [ "$code" -ne 1 ]; then
@@ -41,9 +41,9 @@ jobs:
           fi
       - name: MCP metadata gate
         run: |
-          pnpm exec redline scan --target mcp:demo:hardened --pack mcp-metadata --fail-on low --format sarif --out redline-results/mcp-hardened
+          pnpm redline scan --target mcp:demo:hardened --pack mcp-metadata --fail-on low --format sarif --out redline-results/mcp-hardened
           set +e
-          pnpm exec redline scan --target mcp:demo:vulnerable --pack mcp-metadata --fail-on low --format sarif --out redline-results/mcp-vulnerable
+          pnpm redline scan --target mcp:demo:vulnerable --pack mcp-metadata --fail-on low --format sarif --out redline-results/mcp-vulnerable
           code=$?
           set -e
           if [ "$code" -ne 1 ]; then
