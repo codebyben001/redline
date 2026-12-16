@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "redline",
+  "main": "apps/worker/src/index.ts",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+    },
+  },
+  "routes": [
+    {
+      "pattern": "redline.codebyben.dev",
+      "custom_domain": true,
+    },
+  ],
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["**/*.yaml", "**/*.yml"],
+      "fallthrough": true,
+    },
+  ],
+}

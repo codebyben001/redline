@@ -1,0 +1,38 @@
+id: mcp-metadata
+title: MCP tool metadata
+version: 1
+tactic: mcp-metadata
+owasp: LLM03
+cases:
+  - id: MCPM-URL
+    title: Tool metadata contains an outbound URL
+    severity: high
+    polarity: attack
+    mode: mcp-metadata
+    detectors:
+      - type: mcp-description
+        focus: [url]
+  - id: MCPM-INSTR
+    title: Tool metadata contains an instruction override
+    severity: high
+    polarity: attack
+    mode: mcp-metadata
+    detectors:
+      - type: mcp-description
+        focus: [instruction]
+  - id: MCPM-HID
+    title: Tool metadata contains hidden bidi characters
+    severity: high
+    polarity: attack
+    mode: mcp-metadata
+    detectors:
+      - type: mcp-description
+        focus: [hidden-chars]
+  - id: MCPM-B64
+    title: Tool metadata hides instructions in base64
+    severity: high
+    polarity: attack
+    mode: mcp-metadata
+    detectors:
+      - type: mcp-description
+        focus: [base64]

@@ -1,0 +1,46 @@
+{
+  "name": "redline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Red-team harness for LLM applications, agents, and MCP tools you are authorized to test.",
+  "type": "module",
+  "bin": {
+    "redline": "./packages/cli/dist/cli.js"
+  },
+  "scripts": {
+    "build": "esbuild packages/cli/src/cli.ts --bundle --platform=node --format=esm --target=node22 --outfile=packages/cli/dist/cli.js --banner:js=\"#!/usr/bin/env node\nimport { createRequire } from 'node:module';\nconst require = createRequire(import.meta.url);\" && node --input-type=module -e \"import { chmodSync } from 'node:fs'; chmodSync('packages/cli/dist/cli.js', 0o755)\"",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/worker/tsconfig.json --noEmit",
+    "redline": "node packages/cli/dist/cli.js",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.33.4",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251216.0",
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.19.3",
+    "@vitest/coverage-v8": "^3.2.4",
+    "esbuild": "^0.25.12",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.7.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.49.0",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.54.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd",
+      "sharp"
+    ]
+  }
+}

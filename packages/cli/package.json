@@ -1,0 +1,11 @@
+{
+  "name": "@redline/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@redline/core": "workspace:*",
+    "@redline/demo": "workspace:*",
+    "commander": "^13.1.0"
+  }
+}

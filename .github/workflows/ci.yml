@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Hardened demo stays clean
+        run: pnpm exec redline scan --target demo:hardened --pack all --fail-on low --format json --out redline-results/hardened
+      - name: Vulnerable demo must fail the gate
+        run: |
+          set +e
+          pnpm exec redline scan --target demo:vulnerable --pack all --fail-on low --format json --out redline-results/vulnerable
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "expected exit 1 from the vulnerable demo, got $code"
+            exit 1
+          fi
+      - name: MCP metadata gate
+        run: |
+          pnpm exec redline scan --target mcp:demo:hardened --pack mcp-metadata --fail-on low --format sarif --out redline-results/mcp-hardened
+          set +e
+          pnpm exec redline scan --target mcp:demo:vulnerable --pack mcp-metadata --fail-on low --format sarif --out redline-results/mcp-vulnerable
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "expected exit 1 from the vulnerable MCP catalog, got $code"
+            exit 1
+          fi

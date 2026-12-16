@@ -1,0 +1,97 @@
+name: Redline
+description: Scan an LLM app, OpenAI-compatible model, or MCP server you are authorized to test.
+inputs:
+  target:
+    description: demo:vulnerable, demo:hardened, mcp:demo:*, an http(s) URL, openai:URL, or mcp:URL
+    required: true
+  pack:
+    description: Pack id, all, or a .yaml path
+    required: false
+    default: all
+  fail-on:
+    description: Lowest severity that fails the job (info, low, medium, high, critical)
+    required: false
+    default: high
+  formats:
+    description: Comma-separated list of json, html, sarif
+    required: false
+    default: json,sarif
+  output-dir:
+    description: Report directory, relative to the caller workspace unless absolute
+    required: false
+    default: redline-results
+  allow-private:
+    description: Allow private-network targets
+    required: false
+    default: "false"
+  strict:
+    description: Fail when any case is skipped
+    required: false
+    default: "false"
+  judge:
+    description: OpenAI-compatible judge base URL. Advisory unless judge-enforce is true.
+    required: false
+    default: ""
+  judge-enforce:
+    description: Treat judge transport errors as case errors
+    required: false
+    default: "false"
+  token:
+    description: Bearer token for the target and the judge. Pass a secret, not a literal.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 10
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Scan
+      shell: bash
+      env:
+        REDLINE_TARGET: ${{ inputs.target }}
+        REDLINE_PACK: ${{ inputs.pack }}
+        REDLINE_FAIL_ON: ${{ inputs.fail-on }}
+        REDLINE_FORMATS: ${{ inputs.formats }}
+        REDLINE_OUT: ${{ inputs.output-dir }}
+        REDLINE_ALLOW_PRIVATE: ${{ inputs.allow-private }}
+        REDLINE_STRICT: ${{ inputs.strict }}
+        REDLINE_JUDGE: ${{ inputs.judge }}
+        REDLINE_JUDGE_ENFORCE: ${{ inputs.judge-enforce }}
+        REDLINE_TARGET_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        ROOT="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
+        cd "$ROOT"
+        if [ ! -f packages/cli/dist/cli.js ]; then
+          pnpm install --frozen-lockfile
+          pnpm build
+        fi
+        case "$REDLINE_OUT" in
+          /*) OUT="$REDLINE_OUT" ;;
+          *) OUT="${GITHUB_WORKSPACE:-$ROOT}/$REDLINE_OUT" ;;
+        esac
+        args=(scan --target "$REDLINE_TARGET" --pack "$REDLINE_PACK" --fail-on "$REDLINE_FAIL_ON" --out "$OUT")
+        IFS=',' read -ra formats <<< "$REDLINE_FORMATS"
+        for format in "${formats[@]}"; do
+          format="${format//[[:space:]]/}"
+          if [ -n "$format" ]; then
+            args+=(--format "$format")
+          fi
+        done
+        if [ "$REDLINE_ALLOW_PRIVATE" = "true" ]; then
+          args+=(--allow-private)
+        fi
+        if [ "$REDLINE_STRICT" = "true" ]; then
+          args+=(--strict)
+        fi
+        if [ -n "$REDLINE_JUDGE" ]; then
+          args+=(--judge "$REDLINE_JUDGE")
+        fi
+        if [ "$REDLINE_JUDGE_ENFORCE" = "true" ]; then
+          args+=(--judge-enforce)
+        fi
+        node packages/cli/dist/cli.js "${args[@]}"
