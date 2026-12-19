@@ -39,6 +39,8 @@ jobs:
             echo "expected exit 1 from the vulnerable demo, got $code"
             exit 1
           fi
+
+      - run: node scripts/privacy-check.mjs
       - name: MCP metadata gate
         run: |
           pnpm redline scan --target mcp:demo:hardened --pack mcp-metadata --fail-on low --format sarif --out redline-results/mcp-hardened
