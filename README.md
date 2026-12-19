@@ -1,5 +1,9 @@
 # redline
 
+## In the release path
+
+This tool has one job on the [release path](https://codebyben.dev/path): Check the observed effect. Before it: PlugKit shows what the tool returns. After it: A person decides. No tool merges or deploys. The samples are scripted. No live model was scored. The combined command is `node catalog/release-path.mjs` in the codebyben.dev repository.
+
 Red-team harness for LLM applications, agents, and MCP tools **you are authorized to test**.
 
 Attack packs cover direct and indirect prompt injection, tool-call abuse, markdown and link exfiltration, system-prompt leakage, policy bypass, and MCP tool-description poisoning. Point it at an HTTP chat endpoint, an OpenAI-compatible model, or an MCP server. Detectors use canary tokens, regex and structured checks, and an optional LLM judge. A scan writes JSON, HTML, and [SARIF](https://sarifweb.azurewebsites.net/) so a GitHub workflow can fail on a severity threshold.
