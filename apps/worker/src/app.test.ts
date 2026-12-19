@@ -23,7 +23,7 @@ describe("hosted scanner", () => {
     expect(nonce).toBeTruthy();
     expect(html).toContain(`nonce="${nonce}"`);
     expect(html).toContain("https://codebyben.dev");
-    expect(html).toContain("https://github.com/benslamahassen/redline");
+    expect(html).toContain("https://github.com/codebyben001/redline");
     expect(html).toContain("#7c5cff");
     expect(html).not.toContain("unsafe-inline");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");

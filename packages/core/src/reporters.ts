@@ -97,7 +97,7 @@ export function reportSarif(report: ScanReport): string {
           driver: {
             name: "redline",
             version: VERSION,
-            informationUri: "https://github.com/benslamahassen/redline",
+            informationUri: "https://github.com/codebyben001/redline",
             rules,
           },
         },

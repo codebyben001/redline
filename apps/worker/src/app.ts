@@ -49,7 +49,7 @@ async function route(
   if (request.method === "GET" && url.pathname === "/healthz") return json(200, { ok: true });
   if (request.method === "GET" && url.pathname === "/.well-known/security.txt") {
     return text(
-      "Contact: https://github.com/benslamahassen/redline/security/advisories/new\nPolicy: https://github.com/benslamahassen/redline/blob/main/SECURITY.md\n",
+      "Contact: https://github.com/codebyben001/redline/security/advisories/new\nPolicy: https://github.com/codebyben001/redline/blob/main/SECURITY.md\n",
     );
   }
   if (request.method === "GET" && url.pathname === "/api/packs") {
