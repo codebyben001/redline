@@ -188,7 +188,7 @@ pnpm check
 
 ## Deploy
 
-Push to `main` runs `.github/workflows/deploy.yml`. The job deploys with `cloudflare/wrangler-action` when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set, and fails when either is missing. The Worker name is `redline`. The route is the custom domain `redline.codebyben.dev`. On 2026-12-19 that host answered HTTP 200. It only scans the two demo agents that ship with this repo. It does not accept a URL. No account or zone id is stored in the repo.
+Workers Builds publishes main. The Worker name is `redline`. The route is the custom domain `redline.codebyben.dev`. On 2026-12-19 that host answered HTTP 200. It only scans the two demo agents that ship with this repo. It does not accept a URL. No account or zone id is stored in the repo.
 
 ## Roadmap
 
