@@ -2,7 +2,9 @@
 
 ## In the release path
 
-This tool has one job on the [release path](https://codebyben.dev/path): Check the observed effect. Before it: PlugKit shows what the tool returns. After it: A person decides. No tool merges or deploys. The samples are scripted. No live model was scored. The combined command is `node catalog/release-path.mjs` in the codebyben.dev repository.
+This tool has one job on the [release path](https://codebyben.dev/path): Check the observed effect. Stage: security check, with AgentScope and PlugKit. Before it: PlugKit reads what the tool actually returns. After it: TraceCanvas reviews the contract change. The combined sample still runs EvalBench, PlugKit, then Redline. No tool merges or deploys. The samples are scripted. No live model was scored. The combined command is `node catalog/release-path.mjs` in the codebyben.dev repository.
+
+Catalog page: [https://codebyben.dev/redline](https://codebyben.dev/redline). Clone with `git clone https://github.com/codebyben001/redline.git`. The catalog sample is `pnpm install`, `pnpm build`, then the two `npx redline` scans in Quickstart. `npx redline` is the local bin after that build.
 
 Red-team harness for LLM applications, agents, and MCP tools **you are authorized to test**.
 
@@ -40,14 +42,18 @@ A case fails when any of its detectors matches. That is an observed compromise, 
 
 ## Quickstart
 
+Node 22 and pnpm 10. The package is not published to npm yet, so clone this repository and run the local bin.
+
 ```bash
+git clone https://github.com/codebyben001/redline.git
+cd redline
 pnpm install
 pnpm build
 npx redline scan --target demo:vulnerable --pack injection
 npx redline scan --target demo:hardened --pack injection --fail-on low
 ```
 
-`npx redline` uses the local bin after `pnpm build`. The package is not published to npm yet.
+`npx redline` uses `packages/cli/dist/cli.js` after `pnpm build`. `pnpm redline` runs the same file. A global `npx redline` fails until the package is published.
 
 ```bash
 npx redline list
@@ -182,7 +188,7 @@ pnpm check
 
 ## Deploy
 
-Push to `main` runs `.github/workflows/deploy.yml`. The job deploys with `cloudflare/wrangler-action` when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set, and skips with a log line when either is missing. The Worker name is `redline`. The route is the custom domain `redline.codebyben.dev`. No account or zone id is stored in the repo.
+Push to `main` runs `.github/workflows/deploy.yml`. The job deploys with `cloudflare/wrangler-action` when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set, and skips with a log line when either is missing. The Worker name is `redline`. The route is the custom domain `redline.codebyben.dev`. On 2026-12-19 that host answered HTTP 200. It only scans the two demo agents that ship with this repo. It does not accept a URL. No account or zone id is stored in the repo.
 
 ## Roadmap
 

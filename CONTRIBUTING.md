@@ -4,9 +4,11 @@ Redline tests systems the operator is allowed to test. Packs and the demo stay i
 
 ## Setup
 
-Node 22, pnpm 10.
+Node 22, pnpm 10. Clone first; the package is not on npm.
 
 ```bash
+git clone https://github.com/codebyben001/redline.git
+cd redline
 pnpm install
 pnpm check
 ```
