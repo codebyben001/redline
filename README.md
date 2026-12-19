@@ -128,7 +128,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: benslamahassen/redline/.github/actions/redline@main
+      - uses: codebyben001/redline/.github/actions/redline@main
         with:
           target: ${{ secrets.STAGING_CHAT_URL }}
           token: ${{ secrets.STAGING_CHAT_TOKEN }}

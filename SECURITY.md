@@ -27,7 +27,7 @@ The optional LLM judge receives a truncated, redacted excerpt. A transcript can 
 
 ## Reporting a vulnerability
 
-Use [GitHub private vulnerability reporting](https://github.com/benslamahassen/redline/security/advisories/new) for this repository. Please include the pack id, the target type, and the redline version. Do not include live credentials or a customer payload.
+Use [GitHub private vulnerability reporting](https://github.com/codebyben001/redline/security/advisories/new) for this repository. Please include the pack id, the target type, and the redline version. Do not include live credentials or a customer payload.
 
 There is no bug bounty. The `security.txt` on the Worker points at the same advisory page.
 

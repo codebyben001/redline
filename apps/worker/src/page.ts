@@ -145,7 +145,7 @@ export function renderPage(nonce: string): string {
   <span>redline · MIT</span>
   <nav>
     <a href="https://codebyben.dev">codebyben.dev</a>
-    <a href="https://github.com/benslamahassen/redline">github.com/benslamahassen/redline</a>
+    <a href="https://github.com/codebyben001/redline">github.com/codebyben001/redline</a>
   </nav>
 </footer>
 <script nonce="${nonce}">
