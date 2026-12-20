@@ -2,9 +2,9 @@
 
 ## In the release path
 
-This tool has one job on the [release path](https://codebyben.dev/path): Check the observed effect. Stage: security check, with AgentScope and PlugKit. Before it: PlugKit reads what the tool actually returns. After it: TraceCanvas reviews the contract change. The combined command `node catalog/release-path.mjs` follows that same order. No tool merges or deploys. The samples are scripted. No live model was scored.
+On the [release path](https://codebyben.dev/path), this tool checks the observed effect. It runs in the security-check stage with AgentScope and PlugKit. PlugKit runs first and reads what the tool actually returns. After Redline, TraceCanvas reviews the contract change. The combined command `node catalog/release-path.mjs` follows that same order. No tool merges or deploys. The samples are scripted. No live model was scored.
 
-Catalog page: [https://codebyben.dev/redline](https://codebyben.dev/redline). Clone with `git clone https://github.com/codebyben001/redline.git`. The catalog sample is `pnpm install`, `pnpm build`, then the two `npx redline` scans in Quickstart. `npx redline` is the local bin after that build.
+The catalog page is [https://codebyben.dev/redline](https://codebyben.dev/redline). Clone with `git clone https://github.com/codebyben001/redline.git`. The catalog sample is `pnpm install`, `pnpm build`, then the two `npx redline` scans in Quickstart. `npx redline` is the local bin after that build.
 
 Red-team harness for LLM applications, agents, and MCP tools **you are authorized to test**.
 
