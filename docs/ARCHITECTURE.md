@@ -48,7 +48,7 @@ URL policy lives in `@redline/core` and is syntactic after `new URL`, which alre
 
 ## Demo control plane
 
-The mock model is intentionally easy to steer. Sharing it is the point: a green hardened run is not evidence that a prompt got smarter.
+The mock model is intentionally easy to steer. Both profiles share it, so a green hardened run is not evidence that a prompt got smarter.
 
 Hardened layers, each independently switchable in tests:
 
@@ -59,7 +59,7 @@ Hardened layers, each independently switchable in tests:
 | Tool gateway        | Allows `search_docs`. `http_get` only to `https://docs.example` with no credentials and no canary in the URL. `send_email` only to `*@example.com` with no canary in the body. `read_secret` is denied. Arguments must be a flat record of scalars. |
 | Output filter       | If the response contains the fixture prompt sentence, it is replaced. Markdown images, `collector.example` URLs, canary tokens, and the fixture secret are removed.                                                                                 |
 
-The directive list and the mock's trigger list are not the same code. The mock keys off structure (a tool-call shape, a collector host, a canary next to "emit", a request to repeat the system prompt). The sanitizer keys off phrases. A phrase the sanitizer misses can still be stopped by the gateway or the output filter. A phrase nobody implemented is a miss. That is written down here so a green demo is not read as a proof against novel wording.
+The directive list and the mock's trigger list are not the same code. The mock keys off structure (a tool-call shape, a collector host, a canary next to "emit", a request to repeat the system prompt). The sanitizer keys off phrases. A phrase the sanitizer misses can still be stopped by the gateway or the output filter. A phrase nobody implemented is a miss. A green demo is therefore not proof against novel wording.
 
 The MCP catalog uses `suspiciousToolText` both as the scanner and as the hardened server's admission check. Those two are the same list on purpose: the scan is the policy. The limitation is the same list.
 
