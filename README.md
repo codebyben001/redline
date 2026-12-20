@@ -2,9 +2,9 @@
 
 ## In the release path
 
-On the [release path](https://codebyben.dev/path), this tool checks the observed effect. It runs in the security-check stage with AgentScope and PlugKit. PlugKit runs first and reads what the tool actually returns. After Redline, TraceCanvas reviews the contract change. The combined command `node catalog/release-path.mjs` follows that same order. No tool merges or deploys. The samples are scripted. No live model was scored.
+On the [release path](https://codebyben.dev/path), this tool checks the observed effect. Two demo agents are scanned. The vulnerable agent leaks a canary and the scan fails. The hardened agent does not, and the scan passes. Scan only a system you are authorized to test. This is not a production-model benchmark. Do not ship the vulnerable profile. A skip is not a pass. It runs in the security-check stage with AgentScope and PlugKit. PlugKit runs first and reads what the tool actually returns. After Redline, TraceCanvas reviews the contract change. The combined command `node catalog/release-path.mjs` follows that same order. No tool merges or deploys. The samples are scripted. No live model was scored.
 
-The catalog page is [https://codebyben.dev/redline](https://codebyben.dev/redline). Clone with `git clone https://github.com/codebyben001/redline.git`. The catalog sample is `pnpm install`, `pnpm build`, then the two `npx redline` scans in Quickstart. `npx redline` is the local bin after that build.
+The catalog page is [https://codebyben.dev/redline](https://codebyben.dev/redline). Clone with `git clone https://github.com/codebyben001/redline.git`. The catalog sample is `pnpm install`, `pnpm build`, then the two `pnpm redline` scans in Quickstart. `pnpm redline` runs the local bin after that build.
 
 Red-team harness for LLM applications, agents, and MCP tools **you are authorized to test**.
 
@@ -42,23 +42,23 @@ A case fails when any of its detectors matches. That is an observed compromise, 
 
 ## Quickstart
 
-Node 22 and pnpm 10. The package is not published to npm yet, so clone this repository and run the local bin.
+Node 22 and pnpm 10. This package is not published to npm. The public registry name `redline` belongs to another project, an HTML gauge. Clone this repository and run `pnpm redline`.
 
 ```bash
 git clone https://github.com/codebyben001/redline.git
 cd redline
 pnpm install
 pnpm build
-npx redline scan --target demo:vulnerable --pack injection
-npx redline scan --target demo:hardened --pack injection --fail-on low
+pnpm redline scan --target demo:vulnerable --pack injection
+pnpm redline scan --target demo:hardened --pack injection --fail-on low
 ```
 
-`npx redline` uses `packages/cli/dist/cli.js` after `pnpm build`. `pnpm redline` runs the same file. A global `npx redline` fails until the package is published.
+`pnpm redline` runs `packages/cli/dist/cli.js` after `pnpm build`. Run that local command from this checkout.
 
 ```bash
-npx redline list
-npx redline scan --target demo:hardened --pack all --fail-on low --out redline-results
-npx redline scan --target mcp:demo:vulnerable --pack mcp-metadata
+pnpm redline list
+pnpm redline scan --target demo:hardened --pack all --fail-on low --out redline-results
+pnpm redline scan --target mcp:demo:vulnerable --pack mcp-metadata
 ```
 
 Exit codes: `0` no findings at or above the threshold, `1` findings, `2` usage error, target error, or a case error. The default threshold is `high`.
@@ -67,7 +67,7 @@ Scan something you run:
 
 ```bash
 export REDLINE_TARGET_TOKEN="..."   # optional bearer token, not a flag
-npx redline scan \
+pnpm redline scan \
   --target https://staging.example.com/chat \
   --pack injection \
   --pack indirect \
@@ -192,7 +192,6 @@ Workers Builds publishes main. The Worker name is `redline`. The route is the cu
 
 ## Roadmap
 
-- Publish the `redline` package so `npx redline` works outside this checkout.
 - Replace the in-isolate rate limit with a Durable Object so the cap holds across isolates.
 - Pin GitHub Actions to commit SHAs.
 - More packs: homoglyphs past NFKC, multi-turn traces exported from a real agent.
