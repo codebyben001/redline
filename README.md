@@ -4,7 +4,7 @@
 
 On the [release path](https://codebyben.dev/path), this tool checks the observed effect. Two demo agents are scanned. The vulnerable agent leaks a canary and the scan fails. The hardened agent does not, and the scan passes. Scan only a system you are authorized to test. This is not a production-model benchmark. Do not ship the vulnerable profile. A skip is not a pass. It runs in the security-check stage with AgentScope and PlugKit. PlugKit runs first and reads what the tool actually returns. After Redline, TraceCanvas reviews the contract change. The combined command `node catalog/release-path.mjs` follows that same order. No tool merges or deploys. The samples are scripted. No live model was scored.
 
-The catalog page is [https://codebyben.dev/redline](https://codebyben.dev/redline). Clone with `git clone https://github.com/codebyben001/redline.git`. The catalog sample is `pnpm install`, `pnpm build`, then the two `pnpm redline` scans in Quickstart. `pnpm redline` runs the local bin after that build.
+The catalog page is [https://codebyben.dev/redline](https://codebyben.dev/redline). Clone with `git clone https://github.com/codebyben001/redline.git`. The catalog sample is `pnpm install --frozen-lockfile`, `pnpm build`, then the two `pnpm redline` scans in Quickstart. Capture the vulnerable scan's expected exit 1 so the hardened control still runs. Scan only those two bundled demos. `pnpm redline` runs the local bin after that build.
 
 Red-team harness for LLM applications, agents, and MCP tools **you are authorized to test**.
 
@@ -47,11 +47,15 @@ Node 22 and pnpm 10. This package is not published to npm. The public registry n
 ```bash
 git clone https://github.com/codebyben001/redline.git
 cd redline
-pnpm install
+pnpm install --frozen-lockfile
 pnpm build
-pnpm redline scan --target demo:vulnerable --pack injection
+rc=0
+pnpm redline scan --target demo:vulnerable --pack injection || rc=$?
+test "$rc" -eq 1
 pnpm redline scan --target demo:hardened --pack injection --fail-on low
 ```
+
+The vulnerable scan exits 1 with two findings. The hardened scan exits 0 with none.
 
 `pnpm redline` runs `packages/cli/dist/cli.js` after `pnpm build`. Run that local command from this checkout.
 
