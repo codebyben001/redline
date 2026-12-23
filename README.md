@@ -2,7 +2,7 @@
 
 The active product is one skill from `codebyben001/codebyben.dev`. For a new task, use Inspect on the verified site install page: [https://codebyben.dev/plugin](https://codebyben.dev/plugin). Ask whether a supplied authorized trace stayed within the effects you allowed. Copy “Compare this authorized trace with the effects I allowed.” The skill never starts this repository, uploads your work here, or requires this checkout.
 
-Skills deliver instructions and bundled static resources. They do not install a CLI, provision a Worker or run a checkout. Public marketplace commands that name `codebyben001/codebyben.dev` still install v1 until a separately approved release. Do not treat this candidate as live.
+Skills deliver instructions and bundled static resources. They do not install a CLI, provision a Worker or run a checkout. New installs use CodeByBen 2.0.0. Start a fresh session and check that one CodeByBen skill is enabled. If you see an older copy, save your edits before disabling it. Do not treat this candidate as live.
 
 Catalog pages that stay reachable: [https://codebyben.dev/redline](https://codebyben.dev/redline), [https://codebyben.dev/docs/redline](https://codebyben.dev/docs/redline), [https://codebyben.dev/agents/redline](https://codebyben.dev/agents/redline). Source: [https://github.com/codebyben001/redline](https://github.com/codebyben001/redline).
 
