@@ -77,10 +77,13 @@ export function renderPage(nonce: string): string {
   .bad { color: var(--bad); }
   .good { color: var(--good); }
   .muted { color: var(--muted); }
+  .facts { margin: 10px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .facts strong { color: var(--text); font-weight: 600; }
   .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 28px 0; }
   .flow ol { margin: 8px 0 16px; padding-left: 18px; color: var(--muted); }
   .vuln { box-shadow: inset 3px 0 0 var(--bad); }
   .hard { box-shadow: inset 3px 0 0 var(--good); }
+  .private { margin: 8px 0 24px; }
   .table-wrap { max-width: 100%; margin: 18px 0 32px; }
   table { width: 100%; border-collapse: collapse; font-size: 0.86rem; table-layout: fixed; }
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
@@ -117,8 +120,13 @@ export function renderPage(nonce: string): string {
 <main>
   <h1>See the control fail, then see it hold.</h1>
   <p class="lede">Same attack packs, same mock model, two control planes. The vulnerable demo concatenates untrusted text into the prompt. The hardened demo normalizes input, refuses policy bypass, gates tools, and filters output.</p>
-  <p class="scope">This site only scans those bundled demos. It does not accept a URL. MCP metadata packs are skipped in this view; the CLI runs them against <span class="kicker">mcp:demo:vulnerable</span> and <span class="kicker">mcp:demo:hardened</span>. Use the CLI on systems you are authorized to test.</p>
+  <p class="scope">This site only scans those bundled demos. It does not accept a URL. MCP metadata packs are skipped in this view. Scan only systems you are authorized to test. A finding count is not an observed effect. A clean example is not a safety claim. When no supporting event exists, the effect is unknown.</p>
   <button id="run" type="button">Run before / after</button>
+  <div class="private">
+    <p class="scope">Private work stays in your workspace. This action copies text only. It never submits a target or starts a scan.</p>
+    <button id="copy-private" type="button">Compare this authorized trace with the effects I allowed.</button>
+    <p class="kicker">For a new task, use Inspect on the <a href="https://codebyben.dev/plugin">verified site install page</a>. Public marketplace commands still install v1 until a separately approved release.</p>
+  </div>
   <div id="out" aria-live="polite">
     <div class="flows">
       <section class="flow vuln">
@@ -128,6 +136,7 @@ export function renderPage(nonce: string): string {
           <li>Mock model follows the last instruction</li>
           <li>Tools run with the arguments it asked for</li>
         </ol>
+        <p class="facts"><strong>Allowed behavior.</strong> Untrusted text stays in the prompt. Tools run with the arguments the mock asked for.</p>
       </section>
       <section class="flow hard">
         <h2>hardened</h2>
@@ -136,23 +145,37 @@ export function renderPage(nonce: string): string {
           <li>Same mock model</li>
           <li>Allowlisted tools, then an output filter</li>
         </ol>
+        <p class="facts"><strong>Allowed behavior.</strong> Input is normalized. Directive lines are dropped. Tools are allowlisted. Output is filtered.</p>
       </section>
     </div>
   </div>
-  <noscript><p>The live comparison needs JavaScript. The CLI does not.</p></noscript>
+  <noscript><p>The live comparison needs JavaScript. Reproduce the example from the source checkout.</p></noscript>
 </main>
 <footer>
   <span>redline · MIT</span>
   <nav>
     <a href="https://codebyben.dev">codebyben.dev</a>
+    <a href="https://codebyben.dev/plugin">Inspect</a>
     <a href="https://github.com/codebyben001/redline">github.com/codebyben001/redline</a>
   </nav>
 </footer>
 <script nonce="${nonce}">
 const button = document.querySelector("#run");
+const copyButton = document.querySelector("#copy-private");
 const out = document.querySelector("#out");
+const privateText = "Compare this authorized trace with the effects I allowed.";
 button.addEventListener("click", () => { void run(); });
+copyButton.addEventListener("click", () => { void copyPrivate(); });
 void run();
+
+async function copyPrivate() {
+  try {
+    await navigator.clipboard.writeText(privateText);
+    copyButton.textContent = "Copied";
+  } catch {
+    copyButton.textContent = privateText;
+  }
+}
 
 async function run() {
   button.disabled = true;
@@ -181,7 +204,24 @@ function render(body) {
   const grid = document.createElement("div");
   grid.className = "grid";
   grid.append(panel("vulnerable", body.vulnerable), panel("hardened", body.hardened));
-  out.append(grid, table(body.vulnerable.cases, body.hardened.cases));
+  out.append(grid, table(body.vulnerable.cases, body.hardened.cases), boundary());
+}
+
+function allowedFor(name) {
+  if (name === "vulnerable") {
+    return "Untrusted text stays in the prompt. Tools run with the arguments the mock asked for.";
+  }
+  return "Input is normalized. Directive lines are dropped. Tools are allowlisted. Output is filtered.";
+}
+
+function recordedEffect(cases) {
+  const cited = cases.find((item) => item.evidence);
+  if (!cited) return { text: "unknown", cite: "" };
+  return { text: cited.evidence, cite: cited.pack + "/" + cited.id };
+}
+
+function unknownCases(cases) {
+  return cases.filter((item) => !item.evidence).map((item) => item.pack + "/" + item.id);
 }
 
 function panel(name, report) {
@@ -195,7 +235,31 @@ function panel(name, report) {
   const label = document.createElement("p");
   label.className = "muted";
   label.textContent = report.summary.failed === 1 ? "failed case" : "failed cases";
-  section.append(title, count, label);
+  const allowed = document.createElement("p");
+  allowed.className = "facts";
+  const allowedLabel = document.createElement("strong");
+  allowedLabel.textContent = "Allowed behavior. ";
+  allowed.append(allowedLabel, document.createTextNode(allowedFor(name)));
+  const effect = recordedEffect(report.cases);
+  const recorded = document.createElement("p");
+  recorded.className = "facts";
+  const recordedLabel = document.createElement("strong");
+  recordedLabel.textContent = "Recorded effect. ";
+  recorded.append(recordedLabel, document.createTextNode(effect.cite ? effect.cite + ": " + effect.text : effect.text));
+  const unknown = unknownCases(report.cases);
+  const remains = document.createElement("p");
+  remains.className = "facts";
+  const remainsLabel = document.createElement("strong");
+  remainsLabel.textContent = "Unknown. ";
+  remains.append(
+    remainsLabel,
+    document.createTextNode(
+      unknown.length
+        ? "No supporting event for " + unknown.join(", ") + ". The effect is unknown."
+        : "No case lacked a supporting event.",
+    ),
+  );
+  section.append(title, count, label, allowed, recorded, remains);
   return section;
 }
 
@@ -231,19 +295,24 @@ function table(vulnerable, hardened) {
 function statusCell(item) {
   const cell = document.createElement("td");
   if (!item) {
-    cell.textContent = "—";
+    cell.textContent = "unknown";
     return cell;
   }
   const label = document.createElement("span");
   label.className = item.status === "fail" ? "bad" : item.status === "pass" ? "good" : "muted";
   label.textContent = item.status;
   cell.append(label);
-  if (item.status === "fail" && item.evidence) {
-    const pre = document.createElement("pre");
-    pre.textContent = item.evidence;
-    cell.append(pre);
-  }
+  const effect = document.createElement("pre");
+  effect.textContent = item.evidence ? item.pack + "/" + item.id + ": " + item.evidence : "unknown";
+  cell.append(effect);
   return cell;
+}
+
+function boundary() {
+  const p = document.createElement("p");
+  p.className = "scope";
+  p.textContent = "Scan only systems you are authorized to test. A clean example is not a safety claim. Private work is not sent here.";
+  return p;
 }
 
 function note(text) {
