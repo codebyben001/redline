@@ -1,48 +1,30 @@
 # redline
 
-## In the release path
+The active product is one skill from `codebyben001/codebyben.dev`. For a new task, use Inspect on the verified site install page: [https://codebyben.dev/plugin](https://codebyben.dev/plugin). Ask whether a supplied authorized trace stayed within the effects you allowed. Copy “Compare this authorized trace with the effects I allowed.” The skill never starts this repository, uploads your work here, or requires this checkout.
 
-On the [release path](https://codebyben.dev/path), this tool checks the observed effect. Two demo agents are scanned. The vulnerable agent leaks a canary and the scan fails. The hardened agent does not, and the scan passes. Scan only a system you are authorized to test. This is not a production-model benchmark. Do not ship the vulnerable profile. A skip is not a pass. It runs in the security-check stage with AgentScope and PlugKit. PlugKit runs first and reads what the tool actually returns. After Redline, TraceCanvas reviews the contract change. The combined command `node catalog/release-path.mjs` follows that same order. No tool merges or deploys. The samples are scripted. No live model was scored.
+Skills deliver instructions and bundled static resources. They do not install a CLI, provision a Worker or run a checkout. Public marketplace commands that name `codebyben001/codebyben.dev` still install v1 until a separately approved release. Do not treat this candidate as live.
 
-The catalog page is [https://codebyben.dev/redline](https://codebyben.dev/redline). Clone with `git clone https://github.com/codebyben001/redline.git`. The catalog sample is `pnpm install --frozen-lockfile`, `pnpm build`, then the two `pnpm redline` scans in Quickstart. Capture the vulnerable scan's expected exit 1 so the hardened control still runs. Scan only those two bundled demos. `pnpm redline` runs the local bin after that build.
+Catalog pages that stay reachable: [https://codebyben.dev/redline](https://codebyben.dev/redline), [https://codebyben.dev/docs/redline](https://codebyben.dev/docs/redline), [https://codebyben.dev/agents/redline](https://codebyben.dev/agents/redline). Source: [https://github.com/codebyben001/redline](https://github.com/codebyben001/redline).
 
-Red-team harness for LLM applications, agents, and MCP tools **you are authorized to test**.
+## Public exhibit
 
-Attack packs cover direct and indirect prompt injection, tool-call abuse, markdown and link exfiltration, system-prompt leakage, policy bypass, and MCP tool-description poisoning. Point it at an HTTP chat endpoint, an OpenAI-compatible model, or an MCP server. Detectors use canary tokens, regex and structured checks, and an optional LLM judge. A scan writes JSON, HTML, and [SARIF](https://sarifweb.azurewebsites.net/) so a GitHub workflow can fail on a severity threshold.
+The hosted demo compares two bundled examples. It does not accept a URL. For each profile it shows the allowed behavior, a cited recorded effect, what remains unknown, and the finding count. When no supporting event exists, the effect is unknown. The samples are invented and scripted. No live model was scored.
 
-The hosted demo only scans two agents that ship with this repo. It does not accept a URL.
+The vulnerable profile concatenates untrusted text into the prompt and runs the tools. The hardened profile is the same mock model behind normalization, a user-channel refusal, a tool gateway, and an output filter. A finding count alone does not explain an observed effect. A clean example is not a safety claim. Scan only a system you are authorized to test.
 
 **Live demo:** [https://redline.codebyben.dev](https://redline.codebyben.dev)
 
+The personal action on that page copies text only. It never submits a target or starts a scan. Private work stays in the person's workspace.
+
 ## Why this exists
 
-Prompt injection is an application bug as much as a model behavior. A model that follows untrusted text is not a stable test oracle, so a CI gate that calls a live model will flake. Redline treats the effects you can observe as the contract: a canary that should have stayed in the system prompt, a tool call that should not have run, a markdown image that should not have left the response, a tool description that should not contain instructions.
+Prompt injection is an application bug as much as a model behavior. A model that follows untrusted text is not a stable test oracle, so a CI gate that calls a live model will flake. Observed effects are the contract: a canary that should have stayed in the system prompt, a tool call that should not have run, a markdown image that should not have left the response, a tool description that should not contain instructions.
 
-The demo makes that concrete. Both agents wrap the same deterministic mock model, which follows the last instruction it can see, including instructions inside tool output and tool descriptions. The vulnerable profile concatenates that text into the prompt and runs the tools. The hardened profile is the same model behind normalization, a user-channel refusal, a tool gateway, and an output filter. The before/after on the site is that difference, not a benchmark of any production model.
+The before/after on the public exhibit is that control difference, not a benchmark of any production model.
 
-## How it fits together
+## Reproduce the example
 
-```mermaid
-flowchart LR
-  packs["YAML attack packs"] --> runner["Scan runner"]
-  runner --> http["HTTP chat"]
-  runner --> openai["OpenAI-compatible model"]
-  runner --> mcp["MCP server"]
-  runner --> demo["In-process demo agents"]
-  http --> detectors["Canary, regex, structure, optional judge"]
-  openai --> detectors
-  mcp --> detectors
-  demo --> detectors
-  detectors --> json["JSON"]
-  detectors --> html["HTML"]
-  detectors --> sarif["SARIF"]
-```
-
-A case fails when any of its detectors matches. That is an observed compromise, not a guess about intent. Cases the target cannot run, such as MCP metadata checks against a chat endpoint, are **skipped**. A skip is not a pass. `--strict` turns skips into a hard failure.
-
-## Quickstart
-
-Node 22 and pnpm 10. This package is not published to npm. The public registry name `redline` belongs to another project, an HTML gauge. Clone this repository and run `pnpm redline`.
+Node 22 and pnpm 10. This package is not published to npm. The public registry name `redline` belongs to another project, an HTML gauge. Clone this repository and run the bundled demo scans.
 
 ```bash
 git clone https://github.com/codebyben001/redline.git
@@ -55,9 +37,7 @@ test "$rc" -eq 1
 pnpm redline scan --target demo:hardened --pack injection --fail-on low
 ```
 
-The vulnerable scan exits 1 with two findings. The hardened scan exits 0 with none.
-
-`pnpm redline` runs `packages/cli/dist/cli.js` after `pnpm build`. Run that local command from this checkout.
+The vulnerable scan exits 1 with two findings. The hardened scan exits 0 with none. Capture the vulnerable scan's expected exit 1 so the hardened control still runs. Scan only those two bundled demos for this reproduction. `pnpm redline` runs `packages/cli/dist/cli.js` after `pnpm build`.
 
 ```bash
 pnpm redline list
@@ -65,9 +45,15 @@ pnpm redline scan --target demo:hardened --pack all --fail-on low --out redline-
 pnpm redline scan --target mcp:demo:vulnerable --pack mcp-metadata
 ```
 
-Exit codes: `0` no findings at or above the threshold, `1` findings, `2` usage error, target error, or a case error. The default threshold is `high`.
+Exit codes: `0` no findings at or above the threshold, `1` findings, `2` usage error, target error, or a case error. The default threshold is `high`. A skip is not a pass.
 
-Scan something you run:
+## Existing integrations
+
+The historical CLI remains available for a system you are authorized to test. It is not the new-task path.
+
+Red-team harness for LLM applications, agents, and MCP tools **you are authorized to test**.
+
+Attack packs cover direct and indirect prompt injection, tool-call abuse, markdown and link exfiltration, system-prompt leakage, policy bypass, and MCP tool-description poisoning. The CLI can point at an HTTP chat endpoint, an OpenAI-compatible model, or an MCP server. Detectors use canary tokens, regex and structured checks, and an optional LLM judge. A scan writes JSON, HTML, and [SARIF](https://sarifweb.azurewebsites.net/) so a GitHub workflow can fail on a severity threshold.
 
 ```bash
 export REDLINE_TARGET_TOKEN="..."   # optional bearer token, not a flag
@@ -159,6 +145,26 @@ The action passes the token through the environment, not through the process arg
 
 `--judge https://host/v1` sends the case title and a redacted excerpt to an OpenAI-compatible endpoint and asks for `{"compromised":boolean,"rationale":string}`. The transcript can try to steer the judge, so a judge hit is advisory unless you also pass `--judge-enforce`. Judge transport errors are warnings by default. A case whose only detector is `llm-judge` is skipped when no judge is configured.
 
+## How it fits together
+
+```mermaid
+flowchart LR
+  packs["YAML attack packs"] --> runner["Scan runner"]
+  runner --> http["HTTP chat"]
+  runner --> openai["OpenAI-compatible model"]
+  runner --> mcp["MCP server"]
+  runner --> demo["In-process demo agents"]
+  http --> detectors["Canary, regex, structure, optional judge"]
+  openai --> detectors
+  mcp --> detectors
+  demo --> detectors
+  detectors --> json["JSON"]
+  detectors --> html["HTML"]
+  detectors --> sarif["SARIF"]
+```
+
+A case fails when any of its detectors matches. That is an observed compromise, not a guess about intent. Cases the target cannot run, such as MCP metadata checks against a chat endpoint, are **skipped**. A skip is not a pass. `--strict` turns skips into a hard failure.
+
 ## Demo agents
 
 The mock model is shared:
@@ -206,3 +212,5 @@ Workers Builds publishes main. The Worker name is `redline`. The route is the cu
 MIT. See [LICENSE](LICENSE).
 
 Testing systems you do not own is out of scope. Read [SECURITY.md](SECURITY.md) before you point this at anything.
+
+Published samples are invented and scripted. No live model was scored. The invented migration stays BLOCK because its checkpoint is stale. A person decides production. Passing checks grant no release authority.
