@@ -125,7 +125,7 @@ export function renderPage(nonce: string): string {
   <div class="private">
     <p class="scope">Private work stays in your workspace. This action copies text only. It never submits a target or starts a scan.</p>
     <button id="copy-private" type="button">Compare this authorized trace with the effects I allowed.</button>
-    <p class="kicker">For a new task, use Inspect on the <a href="https://codebyben.dev/plugin">verified site install page</a>. Public marketplace commands still install v1 until a separately approved release.</p>
+    <p class="kicker">For a new task, use Inspect on the <a href="https://codebyben.dev/plugin">verified site install page</a>. New installs use CodeByBen 2.0.0. Start a fresh session and check that one CodeByBen skill is enabled. If you see an older copy, save your edits before disabling it.</p>
   </div>
   <div id="out" aria-live="polite">
     <div class="flows">
