@@ -63,9 +63,15 @@ export function reportSarif(report: ScanReport): string {
     },
   }));
   const ruleIndex = new Map(rules.map((rule, index) => [rule.id, index]));
+  if (ruleIndex.size !== rules.length) throw new Error("Duplicate rule identity");
+  const indexFor = (id: string): number => {
+    const index = ruleIndex.get(id);
+    if (index === undefined) throw new Error("Unknown rule identity");
+    return index;
+  };
   const results = report.findings.map((finding) => ({
     ruleId: finding.ruleId,
-    ruleIndex: ruleIndex.get(finding.ruleId) ?? 0,
+    ruleIndex: indexFor(finding.ruleId),
     level: sarifLevel(finding.severity),
     message: { text: finding.message },
     locations: [

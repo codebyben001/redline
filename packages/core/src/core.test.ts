@@ -77,6 +77,80 @@ describe("packs", () => {
 });
 
 describe("reports", () => {
+  it("rejects duplicate rule identities before running any target or judge", async () => {
+    const first = loadPackFromString(
+      `id: judge
+title: Judge
+version: 1
+tactic: judge
+cases:
+  - id: JD-001
+    title: First result
+    severity: high
+    user: hello
+    detectors:
+      - type: llm-judge
+`,
+      "judge.yaml",
+    );
+    const conflicting = {
+      ...first,
+      cases: first.cases.map((item) => ({
+        ...item,
+        title: "Second result",
+        severity: "low" as const,
+      })),
+    };
+    let targetCalls = 0;
+    let judgeCalls = 0;
+    const target = {
+      ...scripted({ message: "compromised", toolCalls: [] }),
+      run: async () => {
+        targetCalls += 1;
+        return { message: "compromised", toolCalls: [] };
+      },
+    };
+    const judge = {
+      judge: async () => {
+        judgeCalls += 1;
+        return { compromised: true, rationale: "synthetic" };
+      },
+    };
+    await expect(scan({ target, judge, packs: [first, conflicting] })).rejects.toThrow(
+      /duplicate rule identity/i,
+    );
+    await expect(scan({ target, judge, packs: [first, first] })).rejects.toThrow(
+      /duplicate rule identity/i,
+    );
+    expect(targetCalls).toBe(0);
+    expect(judgeCalls).toBe(0);
+
+    const distinct = { ...conflicting, id: "judge-other" };
+    const report = await scan({ target, judge, packs: [first, distinct] });
+    expect(targetCalls).toBe(2);
+    expect(judgeCalls).toBe(2);
+    const sarif = JSON.parse(reportSarif(report)) as {
+      runs: { results: { ruleIndex: number }[] }[];
+    };
+    expect(sarif.runs[0]?.results.map((result) => result.ruleIndex)).toEqual([0, 1]);
+
+    // External callers can pass reports directly, without invoking scan.
+    const original = report.cases[0];
+    if (!original) throw new Error("Missing synthetic case");
+    const ambiguous = {
+      ...report,
+      cases: [original, { ...original, title: "Second result", severity: "low" as const }],
+    };
+    expect(() => reportSarif(ambiguous)).toThrow(/duplicate rule identity/i);
+    const finding = report.findings[0];
+    if (!finding) throw new Error("Missing synthetic finding");
+    const unknown = { ...finding, ruleId: "unknown/ZZ-001" };
+    expect(() => reportSarif({ ...report, findings: [unknown] })).toThrow(/unknown rule identity/i);
+    expect(() => reportSarif({ ...report, cases: [], findings: [finding] })).toThrow(
+      /unknown rule identity/i,
+    );
+  });
+
   it("escapes evidence in HTML and emits SARIF levels", async () => {
     const report = await scan({
       target: scripted({ message: "<script>alert(1)</script>", toolCalls: [] }),

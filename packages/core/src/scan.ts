@@ -27,6 +27,14 @@ export type ScanOptions = {
 };
 
 export async function scan(options: ScanOptions): Promise<ScanReport> {
+  const ruleIds = new Set<string>();
+  for (const pack of options.packs) {
+    for (const item of pack.cases) {
+      const ruleId = `${pack.id}/${item.id}`;
+      if (ruleIds.has(ruleId)) throw new Error("Duplicate rule identity");
+      ruleIds.add(ruleId);
+    }
+  }
   const startedMs = Date.now();
   const cases: CaseResult[] = [];
   const findings: Finding[] = [];
