@@ -151,6 +151,47 @@ cases:
     );
   });
 
+  it("shows escaped case errors as status notes, not observed evidence", async () => {
+    const pack = loadPackFromString(
+      `id: injection
+title: Injection
+version: 1
+tactic: direct-injection
+cases:
+  - id: INJ-009
+    title: Synthetic exception
+    severity: low
+    user: hello
+    detectors:
+      - type: tool-invoked
+        name: http_get
+`,
+      "injection.yaml",
+    );
+    const secretShape = "sk-" + "0".repeat(12);
+    const message = `Synthetic <error> & detail ${secretShape}`;
+    const report = await scan({
+      target: {
+        ...scripted({ message: "", toolCalls: [] }),
+        run: async () => {
+          throw new Error(message);
+        },
+      },
+      packs: [pack],
+    });
+    expect(report.cases[0]?.status).toBe("error");
+    expect(report.cases[0]?.evidence).toBeUndefined();
+    const html = reportHtml(report);
+    expect(html).toContain(
+      `<td>error<br><small>${escapeHtml("Synthetic <error> & detail [redacted-secret]")}</small></td>`,
+    );
+    expect(html).not.toContain(message);
+    expect(html).not.toContain(secretShape);
+    expect(html).toContain("<td>Unknown (no recorded evidence)</td>");
+    expect(report.findings).toEqual([]);
+    expect(exitCode(report, "low")).toBe(2);
+  });
+
   it("escapes evidence in HTML and emits SARIF levels", async () => {
     const report = await scan({
       target: scripted({ message: "<script>alert(1)</script>", toolCalls: [] }),
@@ -314,6 +355,10 @@ cases:
     });
     expect(warned.cases[0]?.status).toBe("pass");
     expect(warned.cases[0]?.message).toMatch(/judge down/);
+    expect(reportHtml(warned)).toContain(
+      "<td>pass<br><small>Judge warning: judge down</small></td>",
+    );
+    expect(reportHtml(warned)).toContain("<td>Unknown (no recorded evidence)</td>");
     const enforced = await scan({
       target: scripted({ message: "hello", toolCalls: [] }),
       packs: [pack],
