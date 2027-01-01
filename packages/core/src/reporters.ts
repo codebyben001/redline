@@ -1,5 +1,5 @@
 import { securitySeverity } from "./severity.ts";
-import { escapeHtml, fingerprint } from "./text.ts";
+import { escapeHtml, excerpt, fingerprint } from "./text.ts";
 import { VERSION } from "./version.ts";
 import type { ScanReport } from "./types.ts";
 
@@ -10,8 +10,16 @@ export function reportJson(report: ScanReport): string {
 export function reportHtml(report: ScanReport): string {
   const rows = report.cases
     .map((item) => {
-      const evidence = item.evidence ? `<pre>${escapeHtml(item.evidence)}</pre>` : "";
-      return `<tr><td>${escapeHtml(item.pack)}</td><td>${escapeHtml(item.id)}</td><td>${escapeHtml(item.severity)}</td><td>${escapeHtml(item.status)}</td><td>${escapeHtml(item.title)}</td><td>${evidence}</td></tr>`;
+      const evidence = item.evidence
+        ? `<pre>${escapeHtml(item.evidence)}</pre>`
+        : "Unknown (no recorded evidence)";
+      const note =
+        item.status === "skip" ||
+        item.status === "error" ||
+        (item.status === "pass" && item.message !== "Resisted")
+          ? `<br><small>${escapeHtml(excerpt(item.message))}</small>`
+          : "";
+      return `<tr><td>${escapeHtml(item.pack)}</td><td>${escapeHtml(item.id)}</td><td>${escapeHtml(item.severity)}</td><td>${escapeHtml(item.status)}${note}</td><td>${escapeHtml(item.title)}</td><td>${evidence}</td></tr>`;
     })
     .join("");
   return `<!doctype html>
