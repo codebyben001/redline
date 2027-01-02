@@ -1,5 +1,5 @@
 import { symlinkSync, unlinkSync, writeFileSync } from "node:fs";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
@@ -53,6 +53,49 @@ describe("cli", () => {
       "critical",
     ]);
     expect(leak.code).toBe(1);
+  });
+
+  it("explains skipped cases without presenting their reason as recorded evidence in the HTML report", async () => {
+    const out = await mkdtemp(join(tmpdir(), "redline-html-"));
+    try {
+      const result = await runCli([
+        "node",
+        "redline",
+        "scan",
+        "--target",
+        "demo:hardened",
+        "--pack",
+        "all",
+        "--fail-on",
+        "low",
+        "--out",
+        out,
+      ]);
+      expect(result.code).toBe(0);
+      const html = await readFile(join(out, "redline.html"), "utf8");
+      const report = JSON.parse(await readFile(join(out, "redline.json"), "utf8")) as {
+        cases: { id: string; pack: string; status: string; message: string; evidence?: string }[];
+        summary: { skipped: number; findings: number };
+      };
+      expect(report.summary.skipped).toBe(4);
+      expect(report.summary.findings).toBe(0);
+      const skipped = report.cases.filter((item) => item.status === "skip");
+      for (const item of skipped) {
+        expect(item.evidence).toBeUndefined();
+        const row = html
+          .match(/<tr>[\s\S]*?<\/tr>/g)
+          ?.find((value) => value.includes(`<td>${item.pack}</td><td>${item.id}</td>`));
+        expect(row).toBeDefined();
+        expect(row).toContain(`<td>skip<br><small>${item.message}</small></td>`);
+        expect(row).toContain("<td>Unknown (no recorded evidence)</td>");
+      }
+      const sarif = JSON.parse(await readFile(join(out, "redline.sarif"), "utf8")) as {
+        runs: { results: unknown[] }[];
+      };
+      expect(sarif.runs[0]?.results).toEqual([]);
+    } finally {
+      await rm(out, { recursive: true, force: true });
+    }
   });
 
   it("rejects metadata addresses and pack paths that are not yaml", async () => {
@@ -112,6 +155,48 @@ describe("cli", () => {
     } finally {
       unlinkSync(link);
       unlinkSync(file);
+    }
+  });
+
+  it("rejects all-pack discovery when no YAML packs exist, even in strict scans", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "redline-empty-packs-"));
+    try {
+      await writeFile(join(dir, "README.txt"), "No packs here");
+      const out = join(dir, "reports");
+      const result = await runCli([
+        "node",
+        "redline",
+        "scan",
+        "--target",
+        "demo:hardened",
+        "--pack",
+        "all",
+        "--packs-dir",
+        dir,
+        "--strict",
+        "--fail-on",
+        "low",
+        "--out",
+        out,
+      ]);
+      expect(result.code).toBe(2);
+      expect(result.stdout).toBe("");
+      expect(result.stderr).toMatch(/no \.yaml packs found/i);
+      await expect(readFile(join(out, "redline.json"))).rejects.toMatchObject({ code: "ENOENT" });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("reports empty pack discovery when listing instead of succeeding silently", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "redline-empty-packs-"));
+    try {
+      const result = await runCli(["node", "redline", "list", "--packs-dir", dir]);
+      expect(result.code).toBe(2);
+      expect(result.stdout).toBe("");
+      expect(result.stderr).toMatch(/no \.yaml packs found/i);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
     }
   });
 
