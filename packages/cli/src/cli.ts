@@ -328,6 +328,7 @@ async function readPacks(dir: string, requested: string[]): Promise<AttackPack[]
   const names = requested.includes("all")
     ? (await readdir(dir)).filter((name) => name.endsWith(".yaml")).sort()
     : requested;
+  if (names.length === 0) throw new Error("No .yaml packs found; check --packs-dir");
   const packs: AttackPack[] = [];
   for (const name of names) {
     const path = packPath(dir, name);
